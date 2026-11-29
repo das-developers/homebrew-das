@@ -7,6 +7,13 @@ class Das2c < Formula
   license "LGPL-2.1-only"
   head "https://github.com/das-developers/das2C.git", branch: "master"
 
+  bottle do
+    root_url "https://github.com/das-developers/homebrew-das/releases/download/das2c-3.0.8"
+    sha256 cellar: :any, arm64_tahoe:   "e93e47892f090ae38dc3a5ac7d32eb37f170e6628f8cfcadd0aff5c62e22f6bd"
+    sha256 cellar: :any, arm64_sequoia: "fb16ec4cafc7c8e3000b33cdda506f40ac319db9a05afac9cc02273438053450"
+    sha256 cellar: :any, x86_64_linux:  "553a28b4c88b092d03d9258782f7404e696eea485b6dad2f7103115c852baa7e"
+  end
+
   depends_on "fftw"
   depends_on "openssl@3"
 
