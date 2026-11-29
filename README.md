@@ -30,7 +30,7 @@ brew "das2c"
 |---------|----------|
 | `das2c` | das2/das3 stream utilities, plus the static `libdas3.a` and headers for building against das2C |
 
-Bottles are built for Apple Silicon Macs running macOS 14 (Sonoma) or later,
+Bottles are built for Apple Silicon Macs running macOS 15 (Sequoia) or later,
 and for x86_64 Linux.  Intel Macs, older macOS versions and ARM Linux aren't
 supported at present; `brew install` stops with a message on those rather
 than building from source.

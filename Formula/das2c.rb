@@ -17,12 +17,12 @@ class Das2c < Formula
   # statically linked into the programs.  Their libraries are not installed.
   # NAIF's package URLs carry no version, these hashes are for toolkit N0067.
   #
-  # Only Apple Silicon Macs on macOS 14 or later and x86_64 Linux, where
+  # Only Apple Silicon Macs on macOS 15 or later and x86_64 Linux, where
   # there are bottles and a CSPICE resource.  Anywhere else brew refuses
   # up front rather than failing part way through a source build.
   on_macos do
     depends_on arch: :arm64
-    depends_on macos: :sonoma
+    depends_on macos: :sequoia
 
     resource "cspice" do
       url "https://naif.jpl.nasa.gov/pub/naif/toolkit/C/MacM1_OSX_clang_64bit/packages/cspice.tar.Z"
