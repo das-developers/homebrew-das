@@ -1,11 +1,9 @@
 class Das2c < Formula
   desc "Das2 and das3 stream utilities and static library for space physics data"
   homepage "https://github.com/das-developers/das2C"
-  # Pre-release snapshot of master for testing the tap CI.  Becomes
-  # .../archive/refs/tags/v3.0.0.tar.gz once that tag is pushed.
-  url "https://github.com/das-developers/das2C/archive/5d9515cf9def443833b40b06c6db71219b1d33ec.tar.gz"
-  version "3.0.0-pre"
-  sha256 "50b73f6ec5373ea988eba39e650f4258f1f9a9e74b1319c6b49a0e5db3b42eeb"
+  # The source tarball das2C's release workflow attaches to each release
+  url "https://github.com/das-developers/das2C/releases/download/v3.0.8/das2C-3.0.8.tar.gz"
+  sha256 "b7575d3efb9ea6a30df69299adfb5ed6fe4cdc04c899d6083da92c7adec6f391"
   license "LGPL-2.1-only"
   head "https://github.com/das-developers/das2C.git", branch: "master"
 
@@ -18,24 +16,28 @@ class Das2c < Formula
   # CDF and CSPICE are fetched from their publishers at build time and
   # statically linked into the programs.  Their libraries are not installed.
   # NAIF's package URLs carry no version, these hashes are for toolkit N0067.
-  # Intel Macs aren't supported for now.
+  #
+  # Only Apple Silicon Macs on macOS 14 or later and x86_64 Linux, where
+  # there are bottles and a CSPICE resource.  Anywhere else brew refuses
+  # up front rather than failing part way through a source build.
   on_macos do
-    on_arm do
-      resource "cspice" do
-        url "https://naif.jpl.nasa.gov/pub/naif/toolkit/C/MacM1_OSX_clang_64bit/packages/cspice.tar.Z"
-        version "N0067"
-        sha256 "0deae048443e11ca4d093cac651d9785d4f2594631a183d85a3d58949f4d0aa9"
-      end
+    depends_on arch: :arm64
+    depends_on macos: :sonoma
+
+    resource "cspice" do
+      url "https://naif.jpl.nasa.gov/pub/naif/toolkit/C/MacM1_OSX_clang_64bit/packages/cspice.tar.Z"
+      version "N0067"
+      sha256 "0deae048443e11ca4d093cac651d9785d4f2594631a183d85a3d58949f4d0aa9"
     end
   end
 
   on_linux do
-    on_intel do
-      resource "cspice" do
-        url "https://naif.jpl.nasa.gov/pub/naif/toolkit/C/PC_Linux_GCC_64bit/packages/cspice.tar.Z"
-        version "N0067"
-        sha256 "60a95b51a6472f1afe7e40d77ebdee43c12bb5b8823676ccc74692ddfede06ce"
-      end
+    depends_on arch: :x86_64
+
+    resource "cspice" do
+      url "https://naif.jpl.nasa.gov/pub/naif/toolkit/C/PC_Linux_GCC_64bit/packages/cspice.tar.Z"
+      version "N0067"
+      sha256 "60a95b51a6472f1afe7e40d77ebdee43c12bb5b8823676ccc74692ddfede06ce"
     end
   end
 
@@ -48,7 +50,7 @@ class Das2c < Formula
     cdf_dir = buildpath/"deps/cdf"
     resource("cdf").stage(cdf_dir)
     cdf_args = if OS.mac?
-      ["OS=macosx", "ENV=#{Hardware::CPU.arm? ? "arm64" : "x86_64"}"]
+      ["OS=macosx", "ENV=arm64"]
     else
       ["OS=linux", "ENV=gnu"]
     end
@@ -83,10 +85,10 @@ class Das2c < Formula
       #include <das3/core.h>
 
       int main(int argc, char** argv) {
-        das_init(argv[0], DASERR_DIS_EXIT, 0, DASLOG_INFO, NULL);
-        das_time dt;
-        if (!dt_parsetime("2026-10-18T12:00", &dt)) return 1;
-        printf("%s %d\\n", das_version(), dt.yday);
+        daslib_init(argv[0], DASERRDISP_EXIT, DASLOG_INFO, NULL);
+        DasTime dt;
+        if (!DasTime_fromStr(&dt, "2026-10-18T12:00")) return 1;
+        printf("%s %d\\n", daslib_version(), dt.yday);
         return 0;
       }
     C
@@ -100,7 +102,8 @@ class Das2c < Formula
     system ENV.cc, "-std=c99", "test.c", "-I#{include}", *dep_flags,
            "-L#{lib}", "-ldas3", "-lfftw3", "-lexpat", "-lssl", "-lcrypto",
            "-lz", "-lm", "-lpthread", "-o", "test"
-    assert_match "291", shell_output("./test")
+    # The version check catches a tarball from the wrong release
+    assert_match "v#{version} 291", shell_output("./test")
 
     assert_match "das3_info", shell_output("#{bin}/das3_info --help 2>&1")
   end
