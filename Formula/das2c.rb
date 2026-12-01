@@ -2,8 +2,8 @@ class Das2c < Formula
   desc "Das2 and das3 stream utilities and static library for space physics data"
   homepage "https://github.com/das-developers/das2C"
   # The source tarball das2C's release workflow attaches to each release
-  url "https://github.com/das-developers/das2C/releases/download/v3.0.8/das2C-3.0.8.tar.gz"
-  sha256 "b7575d3efb9ea6a30df69299adfb5ed6fe4cdc04c899d6083da92c7adec6f391"
+  url "https://github.com/das-developers/das2C/releases/download/v3.0.9/das2C-3.0.9.tar.gz"
+  sha256 "dde8d2583012efb42ef28b51c3060274c62207644910c35ea92f611688843020"
   license "LGPL-2.1-only"
   head "https://github.com/das-developers/das2C.git", branch: "master"
 
